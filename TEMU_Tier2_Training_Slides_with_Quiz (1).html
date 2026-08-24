@@ -1,0 +1,1326 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TEMU Tier2 Training — Easy Slides + Quiz</title>
+<style>
+  :root{
+    --primary:#FF6B35;
+    --primary-dark:#F25C05;
+    --secondary:#1F2937;
+    --accent:#FFC542;
+    --green:#22C55E;
+    --red:#EF4444;
+    --bg:#FFF8F3;
+    --card:#FFFFFF;
+    --muted:#6B7280;
+    --line:#E5E7EB;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{
+    height:100%;
+    font-family:'Segoe UI',-apple-system,BlinkMacSystemFont,Roboto,sans-serif;
+    background:var(--bg);color:var(--secondary);
+    -webkit-text-size-adjust:100%;
+    -webkit-tap-highlight-color:transparent;
+  }
+  /* Deck scrolls vertically inside slide when content is taller than viewport */
+  .deck{position:relative;width:100%;min-height:100vh;overflow:visible}
+  .slide{
+    position:absolute;inset:0;display:none;
+    flex-direction:column;justify-content:center;align-items:center;
+    padding:60px 40px 90px;text-align:center;
+    opacity:0;transform:translateX(20px);transition:all .35s ease;
+    min-height:100vh;
+    overflow-y:auto;            /* allow vertical scroll if content overflows */
+    -webkit-overflow-scrolling:touch;
+    width:100%;
+  }
+  .slide.active{display:flex;opacity:1;transform:translateX(0)}
+  /* Inner wrapper to constrain content width and center it */
+  .slide > *{max-width:100%}
+  .slide h1{font-size:42px;color:var(--primary-dark);margin-bottom:14px;line-height:1.2}
+  .slide h2{font-size:30px;color:var(--secondary);margin-bottom:18px;line-height:1.25}
+  .slide h3{font-size:20px;color:var(--primary-dark);margin-bottom:10px;margin-top:18px}
+  .slide p{font-size:18px;line-height:1.6;max-width:980px;margin:0 auto 10px;color:#374151;word-wrap:break-word;overflow-wrap:break-word}
+  .slide ul{list-style:none;text-align:left;max-width:980px;margin:10px auto;width:100%}
+  .slide ul li{font-size:17px;line-height:1.7;padding:6px 0 6px 32px;position:relative;color:#374151;word-wrap:break-word;overflow-wrap:break-word}
+  .slide ul li::before{content:"";position:absolute;left:6px;top:14px;width:10px;height:10px;border-radius:50%;background:var(--primary)}
+  .slide ul li b{color:var(--primary-dark)}
+  .slide ol{max-width:980px;margin:10px auto;text-align:left;padding-left:24px}
+  .slide ol li{font-size:17px;line-height:1.7;color:#374151;margin-bottom:6px}
+  .module-tag{display:inline-block;background:var(--primary);color:white;padding:6px 18px;border-radius:20px;font-size:13px;font-weight:600;letter-spacing:1px;margin-bottom:18px;text-transform:uppercase;white-space:nowrap}
+  .card{
+    background:var(--card);border-radius:14px;padding:20px 24px;
+    box-shadow:0 4px 18px rgba(0,0,0,.06);max-width:980px;margin:10px auto;text-align:left;
+    border-left:5px solid var(--primary);width:100%;
+  }
+  .card.warn{border-left-color:var(--red)}
+  .card.ok{border-left-color:var(--green)}
+  .card.tip{border-left-color:var(--accent)}
+  .card h3{margin-top:0}
+  .card p,.card li{font-size:16px;line-height:1.6}
+  .badge{display:inline-block;background:#FFF1E6;color:var(--primary-dark);padding:3px 10px;border-radius:6px;font-size:13px;font-weight:600;margin:2px;white-space:nowrap}
+  .badge.green{background:#DCFCE7;color:#15803D}
+  .badge.red{background:#FEE2E2;color:#B91C1C}
+  .badge.gray{background:#F3F4F6;color:#4B5563}
+  /* Table wrapper to enable horizontal scroll on small screens */
+  .table-wrap{width:100%;max-width:1000px;margin:14px auto;overflow-x:auto;-webkit-overflow-scrolling:touch;border-radius:10px;box-shadow:0 4px 14px rgba(0,0,0,.05)}
+  table{width:100%;min-width:560px;border-collapse:collapse;background:white}
+  th{background:var(--primary);color:white;padding:10px 12px;text-align:left;font-size:14px;white-space:nowrap}
+  td{padding:10px 12px;border-top:1px solid var(--line);font-size:14px;color:#374151;vertical-align:top;word-wrap:break-word;overflow-wrap:break-word}
+  tr:nth-child(even) td{background:#FFF9F5}
+  .topbar{
+    position:fixed;top:0;left:0;right:0;height:6px;background:#E5E7EB;z-index:100;
+  }
+  .progress{height:100%;background:var(--primary);transition:width .35s ease;width:0}
+  .nav{
+    position:fixed;bottom:14px;left:50%;transform:translateX(-50%);
+    display:flex;gap:8px;align-items:center;background:white;
+    padding:7px 12px;border-radius:30px;box-shadow:0 4px 16px rgba(0,0,0,.15);z-index:100;
+    max-width:calc(100vw - 24px);
+  }
+  .nav button{
+    background:var(--primary);color:white;border:none;cursor:pointer;
+    padding:9px 14px;border-radius:20px;font-size:13px;font-weight:600;
+    transition:all .2s ease;min-height:36px;flex-shrink:0;
+  }
+  .nav button:hover{background:var(--primary-dark)}
+  .nav button:disabled{background:#D1D5DB;cursor:not-allowed}
+  .nav .counter{font-size:12px;color:var(--muted);min-width:50px;text-align:center;font-weight:600;flex-shrink:0}
+  .hint{position:fixed;bottom:70px;right:14px;font-size:11px;color:var(--muted);background:rgba(255,255,255,.92);padding:5px 9px;border-radius:8px;z-index:100;display:none}
+  /* Cover */
+  .cover{background:linear-gradient(135deg,#FF6B35 0%,#F25C05 100%);color:white}
+  .cover h1{color:white;font-size:46px;margin-bottom:10px}
+  .cover p{color:rgba(255,255,255,.95);font-size:18px}
+  .cover .module-tag{background:rgba(255,255,255,.2);color:white}
+  .cover .emoji{font-size:64px;margin-bottom:14px}
+  .emoji{font-size:60px;margin-bottom:10px;line-height:1}
+  /* TOC */
+  .toc-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;max-width:1000px;margin:14px auto;width:100%}
+  .toc-item{background:white;border-radius:12px;padding:16px 18px;box-shadow:0 3px 12px rgba(0,0,0,.06);text-align:left;border-top:4px solid var(--primary)}
+  .toc-item .num{font-size:30px;font-weight:700;color:var(--primary);line-height:1}
+  .toc-item .title{font-size:16px;font-weight:600;color:var(--secondary);margin-top:6px}
+  .toc-item .desc{font-size:13px;color:var(--muted);margin-top:6px;line-height:1.4}
+  /* Flow chart - on mobile, becomes vertical stack; on desktop, horizontal */
+  .flow{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:6px;margin:14px 0;max-width:980px;width:100%}
+  .flow-step{background:var(--primary);color:white;padding:8px 14px;border-radius:8px;font-size:13px;font-weight:600;white-space:nowrap;max-width:100%}
+  .flow-arrow{color:var(--primary-dark);font-size:20px;font-weight:700;flex-shrink:0}
+  /* Quiz */
+  .quiz-question{font-size:20px;color:var(--secondary);font-weight:600;max-width:900px;margin:0 auto 16px;line-height:1.4;padding:0 8px;word-wrap:break-word;overflow-wrap:break-word}
+  .quiz-options{display:flex;flex-direction:column;gap:10px;max-width:700px;margin:0 auto;width:100%;padding:0 8px}
+  .quiz-option{
+    background:white;border:2px solid var(--line);padding:12px 16px;border-radius:12px;
+    font-size:15px;cursor:pointer;text-align:left;transition:all .2s ease;color:var(--secondary);
+    display:flex;align-items:center;gap:12px;width:100%;
+  }
+  .quiz-option:hover{border-color:var(--primary);background:#FFF1E6}
+  .quiz-option .opt-letter{
+    width:30px;height:30px;border-radius:50%;background:var(--primary);color:white;
+    display:flex;align-items:center;justify-content:center;font-weight:700;flex-shrink:0;font-size:14px
+  }
+  .quiz-option > div:last-child{flex:1;min-width:0;word-wrap:break-word;overflow-wrap:break-word}
+  .quiz-option.correct{border-color:var(--green);background:#DCFCE7}
+  .quiz-option.correct .opt-letter{background:var(--green)}
+  .quiz-option.wrong{border-color:var(--red);background:#FEE2E2}
+  .quiz-option.wrong .opt-letter{background:var(--red)}
+  .quiz-option.disabled{cursor:not-allowed;pointer-events:none}
+  .quiz-feedback{margin-top:14px;padding:12px 16px;border-radius:10px;max-width:700px;margin-left:auto;margin-right:auto;font-size:14px;line-height:1.5;display:none;word-wrap:break-word;overflow-wrap:break-word}
+  .quiz-feedback.show{display:block}
+  .quiz-feedback.correct{background:#DCFCE7;color:#15803D;border-left:4px solid var(--green)}
+  .quiz-feedback.wrong{background:#FEE2E2;color:#B91C1C;border-left:4px solid var(--red)}
+  .quiz-next-btn{
+    margin-top:14px;background:var(--primary);color:white;border:none;cursor:pointer;
+    padding:10px 22px;border-radius:20px;font-size:14px;font-weight:600;display:none
+  }
+  .quiz-next-btn.show{display:inline-block}
+  .quiz-next-btn:hover{background:var(--primary-dark)}
+  .score-display{font-size:60px;font-weight:800;color:var(--primary);margin:10px 0;line-height:1}
+  .score-msg{font-size:18px;color:var(--secondary);margin-top:6px;padding:0 16px}
+  .pill{display:inline-block;background:#FFF1E6;color:var(--primary-dark);padding:4px 10px;border-radius:14px;font-size:12px;margin:2px;white-space:nowrap}
+  .example-box{background:#FEF3C7;border-left:4px solid var(--accent);padding:12px 16px;border-radius:8px;margin:10px auto;max-width:920px;text-align:left;width:100%}
+  .example-box .lbl{font-weight:700;color:#92400E;font-size:13px;text-transform:uppercase;letter-spacing:1px;margin-bottom:4px}
+  .example-box .ex-text{font-size:15px;line-height:1.55;color:#78350F;word-wrap:break-word;overflow-wrap:break-word}
+  .do-dont{display:grid;grid-template-columns:1fr 1fr;gap:12px;max-width:920px;margin:14px auto;width:100%}
+  .do,.dont{padding:12px 16px;border-radius:10px;text-align:left}
+  .do{background:#DCFCE7;border-left:4px solid var(--green)}
+  .dont{background:#FEE2E2;border-left:4px solid var(--red)}
+  .do h4{color:#15803D;font-size:14px;margin-bottom:6px}
+  .dont h4{color:#B91C1C;font-size:14px;margin-bottom:6px}
+  .do p,.dont p{font-size:13px;line-height:1.5;color:#374151;margin:0;word-wrap:break-word;overflow-wrap:break-word}
+  .big-num{font-size:64px;font-weight:800;color:var(--primary);line-height:1;margin-bottom:10px}
+  .step-line{display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap;margin:8px 0;max-width:980px}
+  .step-num{width:32px;height:32px;border-radius:50%;background:var(--primary);color:white;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px;flex-shrink:0}
+  .step-txt{background:white;padding:6px 12px;border-radius:8px;font-size:13px;border:1px solid var(--line);color:var(--secondary);text-align:left}
+  .tip-banner{background:linear-gradient(90deg,#FFC542 0%,#FFA500 100%);color:white;padding:12px 18px;border-radius:10px;max-width:900px;margin:12px auto;font-size:15px;font-weight:600;line-height:1.4;word-wrap:break-word;overflow-wrap:break-word;width:100%}
+
+  /* === Mobile breakpoints === */
+  @media(max-width:1024px){
+    .slide{padding:50px 24px 90px}
+    .slide h1{font-size:34px}
+    .slide h2{font-size:26px}
+    .slide p{font-size:16px}
+    .slide ul li{font-size:15px}
+    .cover h1{font-size:38px}
+  }
+  @media(max-width:768px){
+    .slide{padding:40px 14px 90px}
+    .slide h1{font-size:26px;margin-bottom:10px}
+    .slide h2{font-size:20px;margin-bottom:12px}
+    .slide h3{font-size:17px;margin-top:14px}
+    .slide p{font-size:14px}
+    .slide ul li{font-size:13px;padding:4px 0 4px 26px}
+    .slide ul li::before{left:4px;top:10px;width:8px;height:8px}
+    .slide ol li{font-size:13px}
+    .module-tag{font-size:11px;padding:5px 12px;margin-bottom:12px;letter-spacing:.5px}
+    .card{padding:14px 16px;margin:8px auto}
+    .card p,.card li{font-size:13px}
+    .badge{font-size:11px;padding:2px 8px}
+    .toc-grid{grid-template-columns:1fr;gap:10px}
+    .toc-item{padding:12px 14px}
+    .toc-item .num{font-size:24px}
+    .toc-item .title{font-size:15px}
+    .toc-item .desc{font-size:12px}
+    .do-dont{grid-template-columns:1fr;gap:10px}
+    .flow{flex-direction:column;gap:4px;margin:8px 0}
+    .flow-step{font-size:11px;padding:5px 8px;width:auto;max-width:90%}
+    .flow-arrow{font-size:14px;transform:rotate(90deg)}
+    .step-line{flex-direction:row;justify-content:flex-start;gap:6px;margin:4px 0}
+    .step-num{width:28px;height:28px;font-size:12px}
+    .step-txt{font-size:11px;padding:5px 8px;flex:1;max-width:calc(100% - 50px)}
+    th{font-size:12px;padding:8px 8px}
+    td{font-size:12px;padding:8px 8px}
+    table{min-width:480px}
+    .quiz-question{font-size:16px;margin-bottom:12px}
+    .quiz-option{font-size:13px;padding:10px 12px;gap:10px}
+    .quiz-option .opt-letter{width:26px;height:26px;font-size:12px}
+    .quiz-feedback{font-size:12px;padding:10px 12px;margin-top:10px}
+    .quiz-next-btn{font-size:13px;padding:9px 18px}
+    .score-display{font-size:48px}
+    .score-msg{font-size:15px}
+    .example-box{padding:10px 12px}
+    .example-box .lbl{font-size:11px}
+    .example-box .ex-text{font-size:13px}
+    .do h4,.dont h4{font-size:13px}
+    .do p,.dont p{font-size:12px}
+    .tip-banner{font-size:13px;padding:10px 14px}
+    .cover h1{font-size:30px}
+    .cover p{font-size:15px}
+    .cover .emoji{font-size:54px}
+    .emoji{font-size:46px}
+    .big-num{font-size:48px}
+    .nav{bottom:10px;padding:6px 10px;gap:6px}
+    .nav button{font-size:12px;padding:8px 12px}
+    .nav .counter{font-size:11px;min-width:42px}
+    .hint{display:none !important}
+  }
+  @media(max-width:480px){
+    .slide{padding:32px 10px 90px}
+    .slide h1{font-size:22px}
+    .slide h2{font-size:18px}
+    .slide p{font-size:13px}
+    .slide ul li{font-size:12px;padding:3px 0 3px 22px}
+    .card{padding:12px 14px}
+    .card p,.card li{font-size:12px}
+    .flow-step{font-size:10px;padding:4px 6px;max-width:95%}
+    .flow-arrow{font-size:12px}
+    .step-num{width:24px;height:24px;font-size:11px}
+    .step-txt{font-size:10px;padding:4px 6px;flex:1;max-width:calc(100% - 40px)}
+    .quiz-question{font-size:15px}
+    .quiz-option{font-size:12px;padding:9px 10px}
+    .quiz-option .opt-letter{width:24px;height:24px;font-size:11px}
+    .quiz-feedback{font-size:11px;padding:9px 10px}
+    .quiz-next-btn{font-size:12px;padding:8px 16px}
+    .score-display{font-size:42px}
+    .score-msg{font-size:14px}
+    .toc-item .num{font-size:22px}
+    .toc-item .title{font-size:14px}
+    .toc-item .desc{font-size:11px}
+    .cover h1{font-size:24px}
+    .cover p{font-size:13px}
+    .cover .emoji{font-size:46px}
+    .emoji{font-size:40px}
+    .big-num{font-size:40px}
+    .nav button{font-size:11px;padding:7px 10px}
+    .nav .counter{font-size:10px;min-width:38px}
+    .nav{bottom:8px;padding:5px 8px;gap:4px}
+    th{font-size:11px;padding:6px 6px}
+    td{font-size:11px;padding:6px 6px}
+  }
+  /* Landscape phone - reduce vertical padding to fit content */
+  @media(max-width:900px) and (orientation:landscape) and (max-height:500px){
+    .slide{padding:50px 16px 70px}
+    .cover .emoji,.emoji{font-size:36px;margin-bottom:6px}
+    .slide h1{font-size:22px;margin-bottom:6px}
+    .slide h2{font-size:18px;margin-bottom:8px}
+    .slide p{font-size:13px;margin-bottom:6px}
+    .slide ul li{font-size:12px;padding:2px 0 2px 22px}
+    .card{padding:10px 14px;margin:6px auto}
+    .card p,.card li{font-size:12px}
+    .module-tag{font-size:10px;padding:4px 10px;margin-bottom:8px}
+  }
+</style>
+</head>
+<body>
+<div class="topbar"><div class="progress" id="progress"></div></div>
+<div class="hint">Use ← → keys · Click options to answer</div>
+<div class="deck" id="deck">
+
+<!-- ============== SLIDE 1: COVER ============== -->
+<section class="slide cover active" data-slide="1">
+  <div class="emoji">🛒</div>
+  <div class="module-tag">TEMU Tier2 Training</div>
+  <h1>Easy Training Slides + Quiz</h1>
+  <p>3 Modules · Simple Words · Real Examples · Practice Quiz</p>
+  <p style="margin-top:14px;opacity:.85;font-size:16px">Payments &nbsp;·&nbsp; Accounts &nbsp;·&nbsp; Local Merchant Refund</p>
+</section>
+
+<!-- ============== SLIDE 2: TOC ============== -->
+<section class="slide" data-slide="2">
+  <div class="module-tag">What You Will Learn</div>
+  <h1>3 Simple Modules</h1>
+  <div class="toc-grid">
+    <div class="toc-item"><div class="num">1</div><div class="title">Payment (Tier2)</div><div class="desc">Coupons · Payment flow · Payment fails · Duplicate charges · Suspicious charges · Installments</div></div>
+    <div class="toc-item"><div class="num">2</div><div class="title">Accounts (Tier2)</div><div class="desc">Create / login / switch / modify / delete · Unbind · Cancellation · Forgot password · Find order · Unauthorized orders · Notifications</div></div>
+    <div class="toc-item"><div class="num">3</div><div class="title">Local Merchant Refund</div><div class="desc">New workbench changes · 7-step refund process · Refund reasons · Writing rules · Summary</div></div>
+    <div class="toc-item"><div class="num">✓</div><div class="title">Practice Quiz</div><div class="desc">15 questions covering all 3 modules — pick the right answer and learn from feedback</div></div>
+  </div>
+</section>
+
+<!-- ============== MODULE 1: PAYMENT — COVER ============== -->
+<section class="slide" data-slide="3">
+  <div class="module-tag">Module 1 of 3</div>
+  <div class="emoji" style="font-size:70px">💳</div>
+  <h1>Payment — Tier2</h1>
+  <p>How money moves in TEMU, why payments fail, and how to help customers</p>
+  <p style="font-size:16px;color:var(--muted);margin-top:14px">Source: 34-slide Payment-Tier2 training</p>
+</section>
+
+<!-- ============== SLIDE: ORDER FLOW ============== -->
+<section class="slide" data-slide="4">
+  <div class="module-tag">Module 1 · Payment</div>
+  <h2>The 7-Step Order Journey</h2>
+  <p>Every TEMU order goes through these steps. Problems can appear at any step.</p>
+  <div class="flow">
+    <div class="flow-step">1. Shopping Cart</div><span class="flow-arrow">→</span>
+    <div class="flow-step">2. Checkout</div><span class="flow-arrow">→</span>
+    <div class="flow-step">3. Submit Order</div><span class="flow-arrow">→</span>
+    <div class="flow-step">4. PreAuth</div><span class="flow-arrow">→</span>
+    <div class="flow-step">5. Order Created</div>
+  </div>
+  <div class="flow">
+    <div class="flow-step">6. Capture</div><span class="flow-arrow">→</span>
+    <div class="flow-step">7. Order Confirmed</div><span class="flow-arrow">→</span>
+    <div class="flow-step">✅ Payment Done</div>
+  </div>
+  <div class="card tip">
+    <h3>💡 Simple Example</h3>
+    <p>Think of it like booking a hotel: the front desk "pre-authorizes" your card for the room (holds the money), then "captures" it when you check out (takes the money for real).</p>
+  </div>
+</section>
+
+<!-- ============== SLIDE: COUPON STATES ============== -->
+<section class="slide" data-slide="5">
+  <div class="module-tag">Module 1 · Coupon</div>
+  <h2>Coupons — 3 States You Must Know</h2>
+  <p>Click the <b>Coupon</b> tab on the workbench to check a customer's coupon status.</p>
+  <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:14px;max-width:900px;margin:14px auto">
+    <div class="card ok" style="margin:0"><h3 style="color:#15803D">🟠 "To be used"</h3><p>Coupon is <b>valid and ready</b>. Customer can use it on the next order.</p><span class="badge green">Active</span></div>
+    <div class="card" style="margin:0;border-left-color:#9CA3AF"><h3 style="color:#4B5563">⚪ "Used"</h3><p>Coupon has <b>already been applied</b> to an order. Cannot be reused.</p><span class="badge gray">Done</span></div>
+    <div class="card warn" style="margin:0"><h3 style="color:#B91C1C">⚫ "Repeal"</h3><p>Coupon is <b>expired</b>. Customer can no longer use it.</p><span class="badge red">Expired</span></div>
+  </div>
+  <p style="font-size:15px;color:var(--muted)">Active coupons show in <b>orange color</b> on the workbench.</p>
+</section>
+
+<!-- ============== SLIDE: COUPON ELIGIBILITY ============== -->
+<section class="slide" data-slide="6">
+  <div class="module-tag">Module 1 · Coupon</div>
+  <h2>How Can a Customer Get Coupons?</h2>
+  <p>There are <b>3 ways</b> a customer can receive coupons:</p>
+  <div class="table-wrap"><table>
+    <tr><th>Option</th><th>How</th><th>Who Does It</th></tr>
+    <tr><td><b>Option 1</b></td><td>Join TEMU events or activities</td><td>Customer (automatic)</td></tr>
+    <tr><td><b>Option 2</b></td><td>Make a purchase</td><td>Customer (automatic)</td></tr>
+    <tr><td><b>Option 3a</b></td><td>Issue 20% off, capped at <b>$20</b></td><td>Tier2 agent <b>manually</b></td></tr>
+    <tr><td><b>Option 3b</b></td><td>Issue 20% off, capped at <b>$20</b></td><td>Tier2 agent via <b>Paoding</b></td></tr>
+  </table></div>
+  <div class="card tip">
+    <h3>💡 Good to Know</h3>
+    <p>The <b>$20 cap</b> applies whenever Tier2 issues a coupon — whether done manually or through Paoding. The 20% means 20% off the order, but the discount cannot exceed $20.</p>
+  </div>
+</section>
+
+<!-- ============== SLIDE: EXPIRED COUPON ============== -->
+<section class="slide" data-slide="7">
+  <div class="module-tag">Module 1 · Coupon</div>
+  <h2>Coupon Expired? Here's What to Do</h2>
+  <div class="card ok">
+    <h3>✅ Tier2 Action</h3>
+    <p>If you can see a <b>"Reissue Coupon"</b> tab → click it and reissue the coupon. <b>This works for any customer</b>, no matter their layer or ERB amount.</p>
+  </div>
+  <div class="card tip">
+    <h3>💬 Script to Send Customer</h3>
+    <p style="font-style:italic">"We have reissued a coupon for you. You can find it in your <b>'Coupons & Offers'</b> list. Please use it within the valid period to avoid expiration again. You can go to your account → 'Coupons & offers' to see your unused coupons. Only one coupon can be used per order."</p>
+  </div>
+</section>
+
+<!-- ============== SLIDE: COUPON TO CREDIT ============== -->
+<section class="slide" data-slide="8">
+  <div class="module-tag">Module 1 · Coupon</div>
+  <h2>Customer Wants Credit Instead of Coupon</h2>
+  <p>If a customer wants to convert a coupon to credit, this can only be done through <b>Paoding</b> — by Tier1 or Tier2.</p>
+  <div class="card warn">
+    <h3>⚠️ Important Reminder</h3>
+    <p>Once the coupon becomes credit, <b>the coupon expires immediately</b>. There is no undo.</p>
+  </div>
+  <div class="card">
+    <h3>📂 Paoding Path</h3>
+    <p>Coupon related → Use coupon → <b>Order placed but no coupon used</b> OR <b>Ordered with coupon, better ones available</b></p>
+  </div>
+</section>
+
+<!-- ============== SLIDE: REMOVE PAYMENT RESTRICTION ============== -->
+<section class="slide" data-slide="9">
+  <div class="module-tag">Module 1 · Payment Restriction</div>
+  <h2>Removing the Minimum Order Amount</h2>
+  <p>Each customer has a different minimum purchase amount (e.g. customer A: $20, customer B: $15). If unsatisfied, Tier2 can help.</p>
+  <div class="card ok">
+    <h3>✅ Tier2 Solution</h3>
+    <p>If you see <b>"Add to whitelist of weak interception"</b>, click it to add the customer to the whitelist.</p>
+    <p style="margin-top:8px"><b>2 possible results:</b></p>
+    <ul>
+      <li>Removed <b style="color:#15803D">successfully</b> → inform the customer</li>
+      <li>Removed <b style="color:#B91C1C">failed</b> → inform the customer (use script below)</li>
+    </ul>
+  </div>
+  <p style="font-size:14px;color:var(--muted)">Sample (Italy): 1686051254098139</p>
+</section>
+
+<!-- ============== SLIDE: PAYMENT COMMON SENSE ============== -->
+<section class="slide" data-slide="10">
+  <div class="module-tag">Module 1 · Payment</div>
+  <h2>Why Do Payments Fail? (Common Sense)</h2>
+  <div class="example-box">
+    <div class="lbl">🏨 Real-life example</div>
+    <div class="ex-text">When you check into a hotel, the manager swipes your card and deducts <b>1 cent</b>. Why? To check that your card is <b>valid, active</b>, and not flagged for suspicious behavior — and to confirm you have enough money for the stay.</div>
+  </div>
+  <p>If the card is <b>expired</b> or has a <b>suspicious history</b>, the customer can't check in.</p>
+  <div class="card warn">
+    <h3>⚠️ In e-commerce</h3>
+    <p>TEMU's Risk Control department may <b>decline a transaction</b> to prevent losses. Or there may be card issues. That's when the customer sees <b>"Payment Failed"</b>.</p>
+  </div>
+</section>
+
+<!-- ============== SLIDE: PAYMENT FAILED — 5 SITUATIONS ============== -->
+<section class="slide" data-slide="11">
+  <div class="module-tag">Module 1 · Payment Failure</div>
+  <h2>5 Types of Payment Failure</h2>
+  <p>When a customer says "my payment failed", first figure out <b>which situation</b> it is.</p>
+  <div class="table-wrap"><table>
+    <tr><th>#</th><th>Situation</th><th>Quick Description</th></tr>
+    <tr><td><b>1</b></td><td>Temu Risk Control</td><td>Frequency limit, 3DS failure, risk control blocked</td></tr>
+    <tr><td><b>2</b></td><td>Card / Order Related</td><td>Insufficient funds, expired card, wrong card number, too many cards bound, order timeout</td></tr>
+    <tr><td><b>3</b></td><td>Bank Risk Control</td><td>Bank flagged as fraud, AVS verification needed</td></tr>
+    <tr><td><b>4</b></td><td>Chargeback Related</td><td>Past chargeback, linked accounts, high-risk user</td></tr>
+    <tr><td><b>5</b></td><td>Others</td><td>No reason given, payment not located, network issue</td></tr>
+  </table></div>
+  <div class="tip-banner">💡 Always check if a "Check if restrictions can be removed" button is available — Tier2 can click it <b>regardless of the customer's layer</b>.</div>
+</section>
+
+<!-- ============== SLIDE: SITUATION 1 — TEMU RISK CONTROL ============== -->
+<section class="slide" data-slide="12">
+  <div class="module-tag">Module 1 · Payment Fail · Situation 1</div>
+  <h2>Situation 1: Temu Risk Control</h2>
+  <div class="card">
+    <h3>Common reasons</h3>
+    <ul>
+      <li>Frequency limit (user/card triggered multiple errors)</li>
+      <li>3DS failure</li>
+      <li>Risk control prohibited payment / card payment</li>
+      <li>No error reason returned</li>
+      <li>Multiple card bindings during payment</li>
+    </ul>
+  </div>
+  <div class="card tip">
+    <h3>📋 How to Handle</h3>
+    <p><b>Step 1:</b> Check if there's an <b>ongoing Information Ticket</b>.</p>
+    <p>• If yes → wait for the result.</p>
+    <p>• If no → create <b>【Risk Control Related Ticket — Appeal for Payment Failure】</b>.</p>
+    <p><b>Step 2:</b> Possible results: interceptions as expected (retry later) OR added to whitelist (retry later) OR not prohibited by risk control → transfer to inhouse Tier2 via Q&A ticket.</p>
+  </div>
+</section>
+
+<!-- ============== SLIDE: SITUATION 2 — CARD/ORDER ============== -->
+<section class="slide" data-slide="13">
+  <div class="module-tag">Module 1 · Payment Fail · Situation 2</div>
+  <h2>Situation 2: Card / Order Related</h2>
+  <div class="table-wrap"><table>
+    <tr><th>Failed Reason</th><th>Step 1</th><th>Step 2</th></tr>
+    <tr><td>Insufficient funds</td><td>Send recommended script to customer</td><td>If customer disagrees, edit script and resend</td></tr>
+    <tr><td>Card expired</td><td rowspan="5">Create Information Ticket<br><b>【Payment Related Ticket / Abnormal charge】</b></td><td rowspan="5">Reply to customer according to ticket result</td></tr>
+    <tr><td>Card number incorrect</td></tr>
+    <tr><td>Card has been bound</td></tr>
+    <tr><td>Bound cards reached upper limit</td></tr>
+    <tr><td>Order timeout / closed</td></tr>
+  </table></div>
+  <div class="card tip">
+    <h3>💡 Quick Tip</h3>
+    <p>For <b>"insufficient funds"</b>, the customer just needs to add money to their card. For other card issues, raise an Information Ticket and wait for the result.</p>
+  </div>
+</section>
+
+<!-- ============== SLIDE: SITUATION 3 — BANK RISK CONTROL ============== -->
+<section class="slide" data-slide="14">
+  <div class="module-tag">Module 1 · Payment Fail · Situation 3</div>
+  <h2>Situation 3: Bank Risk Control</h2>
+  <div class="card">
+    <h3>Bank says "suspected fraud"</h3>
+    <p><b>Step 1:</b> Ask the customer if they received an SMS from the bank. Suggest contacting the bank to confirm they made the transaction.</p>
+    <p><b>Step 2:</b> If customer disagrees, suggest another payment method. If still disagree, create <b>【Payment Related Ticket / Abnormal charge】</b>.</p>
+  </div>
+  <div class="card tip">
+    <h3>🔐 AVS (Address Verification System)</h3>
+    <p>Used to prevent false alarms. Customer must submit:</p>
+    <p style="margin-top:6px"><span class="pill">Name</span><span class="pill">Billing address</span><span class="pill">ZIP code</span></p>
+    <p style="margin-top:6px"><b>AVS success → can order</b> · <b>AVS fail → cannot order</b></p>
+  </div>
+  <div class="card warn">
+    <h3>If AVS failed but customer is good</h3>
+    <p>If Tier2 can add to whitelist → suggest reorder. If customer still unhappy, create Information Ticket 【Payment Related Ticket / Abnormal charge】.</p>
+    <p>If <b>cannot</b> add to whitelist → guide customer to change card / payment method / contact bank.</p>
+  </div>
+</section>
+
+<!-- ============== SLIDE: SITUATION 4 — CHARGEBACK ============== -->
+<section class="slide" data-slide="15">
+  <div class="module-tag">Module 1 · Payment Fail · Situation 4</div>
+  <h2>Situation 4: Chargeback Related</h2>
+  <div class="table-wrap"><table>
+    <tr><th>Failed Reason</th><th>How to Handle</th></tr>
+    <tr><td>Risk control blocked because customer refused to pay</td><td>If customer disagrees with script → create <b>【Risk Control Related Ticket — Appeal for Payment Failure】</b>. If chargeback was a mistake or customer wants to repay → transfer to inhouse Tier2 via Q&A ticket.</td></tr>
+    <tr><td>Chargeback in process</td><td>Suggest customer wait for bank's decision. If customer wants to cancel chargeback, suggest contacting bank.</td></tr>
+    <tr><td>Chargeback from linked accounts</td><td>Transfer to inhouse Tier2 via Q&A ticket.</td></tr>
+    <tr><td>Chargeback high-risk users</td><td>Check if customer can be added to whitelist. If yes → suggest reorder. If no → interceptions are as expected.</td></tr>
+  </table></div>
+</section>
+
+<!-- ============== SLIDE: SITUATION 5 — OTHERS ============== -->
+<section class="slide" data-slide="16">
+  <div class="module-tag">Module 1 · Payment Fail · Situation 5</div>
+  <h2>Situation 5: Others</h2>
+  <div class="table-wrap"><table>
+    <tr><th>Failed Reason</th><th>Action</th><th>Script</th></tr>
+    <tr><td>No reason provided</td><td>Create <b>【Payment Related Ticket / Abnormal charge】</b></td><td>"To ensure the security of your account, we are temporarily unable to complete your payment transaction. We have reported this issue to our supervisor for verification and processing. Please try again later."</td></tr>
+    <tr><td>Payment failure but cannot locate PO</td><td>—</td><td>"Please provide us with your payment method information. We take this matter seriously and have prioritized your request."</td></tr>
+    <tr><td>Pre-auth failed due to timeout or network</td><td>Confirm with customer which stage failed</td><td>Wait for Information Ticket results.</td></tr>
+  </table></div>
+</section>
+
+<!-- ============== SLIDE: OWNERSHIP VERIFICATION ============== -->
+<section class="slide" data-slide="17">
+  <div class="module-tag">Module 1 · Customer Dispute</div>
+  <h2>Customer Dispute (Ownership Verification)</h2>
+  <p>When a customer disputes a transaction, you may need to <b>verify ownership</b>.</p>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;max-width:920px;margin:14px auto">
+    <div class="card" style="margin:0">
+      <h3>🏠 AVS info needed</h3>
+      <ul>
+        <li>Customer name</li>
+        <li>Billing address</li>
+        <li>ZIP code</li>
+        <li>Phone number</li>
+        <li>City</li>
+        <li>State</li>
+      </ul>
+    </div>
+    <div class="card" style="margin:0">
+      <h3>💳 Card holder verification</h3>
+      <ul>
+        <li>Photo showing last <b>4 digits</b> of card</li>
+        <li>Screenshot of bank statement showing last <b>4 digits</b></li>
+      </ul>
+    </div>
+  </div>
+  <div class="tip-banner">📊 On the order detail page, a <b>label</b> shows for Risk Control orders. Customer can appeal <b>within 72 hours</b>, multiple times. If document is wrong/missing → order cancelled.</div>
+</section>
+
+<!-- ============== SLIDE: ORDER CANCELLED ============== -->
+<section class="slide" data-slide="18">
+  <div class="module-tag">Module 1 · Order Cancelled</div>
+  <h2>Order Cancelled — Refund Handling</h2>
+  <p>Depending on the <b>payment method</b>, the refund process differs.</p>
+  <div class="table-wrap"><table>
+    <tr><th>Payment Method</th><th>Refund Method</th><th>Procedure</th></tr>
+    <tr><td>Konbini · Multibanco · MB WAY</td><td>Credit</td><td>Check Order Transaction Record. If on credit balance → guide customer to check.</td></tr>
+    <tr><td>Other ways (incl. MB WAY)</td><td>Original payment method</td><td>Guide customer to provide transaction screenshot. <br>• Paid &gt; 7 days ago → create info ticket <b>【Payment related ticket → Abnormal charge】</b> <br>• Paid ≤ 7 days ago → suggest customer wait patiently. After 7 days, contact us again.</td></tr>
+  </table></div>
+</section>
+
+<!-- ============== SLIDE: DUPLICATE CHARGE ============== -->
+<section class="slide" data-slide="19">
+  <div class="module-tag">Module 1 · Duplicate Charge</div>
+  <h2>"I Was Charged Twice!" — How to Handle</h2>
+  <p>Common customer quotes:</p>
+  <p style="font-style:italic;color:var(--muted)">"I was charged twice, what's going on?" · "I was charged extra, give me my money back."</p>
+  <div class="table-wrap"><table>
+    <tr><th>Step</th><th>Action</th></tr>
+    <tr><td><b>Step 1</b></td><td>Check <b>Payment Record</b> first, find the PO.</td></tr>
+    <tr><td><b>Step 2</b></td><td>Check the PO's <b>Order Transaction Record</b>.</td></tr>
+    <tr><td><b>Step 3</b></td><td>Check whether it has been charged <b>twice</b>.</td></tr>
+    <tr><td><b>Step 4</b></td><td>If not charged twice → check other POs (maybe same amount). Also check <b>one-click pay</b>.</td></tr>
+    <tr><td><b>Step 5</b></td><td>Cannot identify → create Information Ticket <b>【Payment related ticket — Abnormal Charge】</b>.</td></tr>
+  </table></div>
+</section>
+
+<!-- ============== SLIDE: SUSPICIOUS CHARGES ============== -->
+<section class="slide" data-slide="20">
+  <div class="module-tag">Module 1 · Suspicious Charges</div>
+  <h2>Suspicious / Unauthorized Charges</h2>
+  <div class="card warn">
+    <h3>⚠️ What to check first</h3>
+    <p><b>Payment:</b> Did the customer authorize the payment? (YES/NO)</p>
+    <p><b>Order:</b> Can Tier2 find the order under the current UID? (YES/NO)</p>
+    <p>If payment was NOT authorized AND order cannot be found → follow the unauthorized-charge process.</p>
+  </div>
+  <div class="card">
+    <h3>📋 Step-by-Step</h3>
+    <p><b>Step 1:</b> Create Information Ticket <b>【Risk Control Related Ticket / Appeal for Unknown Payment Charges】</b></p>
+    <p><b>Step 2:</b> Check Information Ticket result.</p>
+  </div>
+</section>
+
+<!-- ============== SLIDE: SUSPICIOUS — MUST-HAVE INFO ============== -->
+<section class="slide" data-slide="21">
+  <div class="module-tag">Module 1 · Suspicious Charges</div>
+  <h2>Must-Have Information for the Ticket</h2>
+  <div class="card warn">
+    <h3>📋 Required Fields</h3>
+    <ul>
+      <li>Payment amount + payment time</li>
+      <li>Payment channel</li>
+      <li>Last 4 digits of card</li>
+      <li>Address</li>
+      <li>Current UID / email address</li>
+      <li>Screenshot of the unauthorized charge</li>
+    </ul>
+  </div>
+  <div class="card warn">
+    <h3>❌ Common Mistakes Tier2 Make</h3>
+    <ul>
+      <li>Did not fill in the required blanks</li>
+      <li>Did not attach a screenshot of the transaction</li>
+      <li>The screenshot cannot prove it is from TEMU</li>
+      <li>Transaction time is vague (e.g. "Jan 14" instead of "Jan 14, 9:56:00 AM")</li>
+      <li>Customer didn't want to provide proof, but Tier2 created the ticket anyway</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ============== SLIDE: SUSPICIOUS — RESULTS ============== -->
+<section class="slide" data-slide="22">
+  <div class="module-tag">Module 1 · Suspicious Charges</div>
+  <h2>Possible Results &amp; Actions</h2>
+  <div class="table-wrap"><table>
+    <tr><th>Result</th><th>Tier2 Action</th></tr>
+    <tr><td><b>1. Not unauthorized</b></td><td>Suggest customer contact family/friends. If customer still disagrees, recheck once with ticket department. If still same → suggest contacting bank.</td></tr>
+    <tr><td><b>2. Confirmed unauthorized</b><br><span class="badge gray">Refund initiated / partial refund</span><br><span class="badge gray">Customer chargeback</span><br><span class="badge gray">Third-party payment</span></td><td>If refund initiated → inform customer. If refund already given → refer to KB script. If KB says contact bank → suggest customer do so.</td></tr>
+    <tr><td><b>3. Uncertain</b><br><span class="badge gray">Need secondary confirmation</span><br><span class="badge gray">Order found, unable to identify</span><br><span class="badge gray">Not Temu's fault</span></td><td>Collect more info and recheck with ticket department, or per KB, customer may need to contact the bank.</td></tr>
+  </table></div>
+</section>
+
+<!-- ============== SLIDE: INSTALLMENTS ============== -->
+<section class="slide" data-slide="23">
+  <div class="module-tag">Module 1 · Installments</div>
+  <h2>Installment Payments</h2>
+  <p>Customers may pay in installments. The same payment flow applies — PreAuth → Capture — but spread across multiple payment dates.</p>
+  <div class="card tip">
+    <h3>💡 Key Idea</h3>
+    <p>Each installment follows the same PreAuth → Capture logic. If one installment fails, follow the same <b>Payment Failed</b> procedure (Situations 1–5).</p>
+  </div>
+</section>
+
+<!-- ============== SLIDE: PAYMENT SUMMARY ============== -->
+<section class="slide" data-slide="24">
+  <div class="module-tag">Module 1 · Summary</div>
+  <h2>Payment Module — Key Takeaways</h2>
+  <div class="card warn">
+    <h3>⚠️ Important Notes</h3>
+    <ul>
+      <li>Payment issues are <b>sensitive</b>. Always use KB scripts.</li>
+      <li>Tier2 cannot reveal any <b>other UID</b> information to the current customer.</li>
+      <li>Always check if a "Check if restrictions can be removed" button is available.</li>
+      <li>For unknown charges, attach <b>all</b> required info + screenshot.</li>
+    </ul>
+  </div>
+  <div class="card ok">
+    <h3>✅ Quick Checklist</h3>
+    <ul>
+      <li>Find the PO → check Order Transaction Record</li>
+      <li>Identify the failure situation (1–5)</li>
+      <li>Use the right script / ticket type</li>
+      <li>Follow up with the customer after ticket result</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ============== MODULE 2: ACCOUNTS — COVER ============== -->
+<section class="slide" data-slide="25">
+  <div class="module-tag">Module 2 of 3</div>
+  <div class="emoji" style="font-size:70px">👤</div>
+  <h1>Accounts — Tier2</h1>
+  <p>Creating, logging in, switching, modifying, deleting, and protecting TEMU accounts</p>
+  <p style="font-size:16px;color:var(--muted);margin-top:14px">Source: 43-slide Accounts Tier2 training</p>
+</section>
+
+<!-- ============== SLIDE: ACCOUNT TYPES ============== -->
+<section class="slide" data-slide="26">
+  <div class="module-tag">Module 2 · Account Creation</div>
+  <h2>Two Types of TEMU Accounts</h2>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;max-width:920px;margin:14px auto">
+    <div class="card" style="margin:0;border-left-color:var(--accent)">
+      <h3>👤 Guest Account</h3>
+      <p><b>19-digit number</b></p>
+      <p>For orders &gt; $30</p>
+      <p style="margin-top:8px"><b>Limitation:</b> Cannot access online chat with customer service. Must save order to an official account for after-sales service.</p>
+    </div>
+    <div class="card" style="margin:0;border-left-color:var(--primary)">
+      <h3>✅ Registered (Official) Account</h3>
+      <p><b>14 or 18-digit number</b></p>
+      <p>Full features: chat, after-sales, returns, refunds</p>
+      <p style="margin-top:8px"><b>Save order flow:</b> Confirmation email → click "Save my order" → save to new or existing official account → order info appears there.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============== SLIDE: 6 WAYS TO CREATE ACCOUNT ============== -->
+<section class="slide" data-slide="27">
+  <div class="module-tag">Module 2 · Account Creation</div>
+  <h2>6 Ways to Create a TEMU Account</h2>
+  <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;max-width:900px;margin:14px auto">
+    <div class="card" style="margin:0;text-align:center"><div style="font-size:32px">📱</div><b>Phone</b><p style="font-size:13px;color:var(--muted)">Needs verification code</p></div>
+    <div class="card" style="margin:0;text-align:center"><div style="font-size:32px">✉️</div><b>Email</b><p style="font-size:13px;color:var(--muted)">No verification code needed</p></div>
+    <div class="card" style="margin:0;text-align:center"><div style="font-size:32px">🔵</div><b>Google</b><p style="font-size:13px;color:var(--muted)">Third-party</p></div>
+    <div class="card" style="margin:0;text-align:center"><div style="font-size:32px">🐦</div><b>Twitter / X</b><p style="font-size:13px;color:var(--muted)">Third-party</p></div>
+    <div class="card" style="margin:0;text-align:center"><div style="font-size:32px">📘</div><b>Facebook</b><p style="font-size:13px;color:var(--muted)">Third-party</p></div>
+    <div class="card" style="margin:0;text-align:center"><div style="font-size:32px">🍎</div><b>Apple</b><p style="font-size:13px;color:var(--muted)">Third-party</p></div>
+  </div>
+  <div class="tip-banner">💡 <b>Key difference:</b> Email login needs password · Phone login does not need password</div>
+</section>
+
+<!-- ============== SLIDE: LOGIN / LOGOUT / SWITCH ============== -->
+<section class="slide" data-slide="28">
+  <div class="module-tag">Module 2 · Login / Logout / Switch</div>
+  <h2>Login · Logout · Switch Accounts</h2>
+  <div class="card tip">
+    <h3>📲 On the App</h3>
+    <p><b>Login:</b> Open TEMU app → choose login method → enter credentials</p>
+    <p><b>Logout:</b> You → Settings → Log out</p>
+    <p><b>Switch:</b> You → Settings → <b>Switch accounts</b></p>
+  </div>
+  <div class="card tip">
+    <h3>💻 On the Website</h3>
+    <p><b>Switch:</b> Hover over username (top right) → dropdown → <b>Switch accounts</b></p>
+  </div>
+  <div class="example-box">
+    <div class="lbl">💡 Example</div>
+    <div class="ex-text">A customer says "I can't see my order". You ask: "Are you logged into the right account?" Often the fix is just switching accounts.</div>
+  </div>
+</section>
+
+<!-- ============== SLIDE: MODIFY ACCOUNT INFO ============== -->
+<section class="slide" data-slide="29">
+  <div class="module-tag">Module 2 · Modify Account</div>
+  <h2>Modifying Account Information</h2>
+  <p>Customers can change these from <b>Profile → Account settings</b>:</p>
+  <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:10px;max-width:900px;margin:14px auto">
+    <div class="card" style="margin:0"><h3>👤 Username</h3><p>Update display name in profile settings.</p></div>
+    <div class="card" style="margin:0"><h3>✉️ Email</h3><p>Change via verification link.</p></div>
+    <div class="card" style="margin:0"><h3>📱 Mobile Phone</h3><p>Change via verification code.</p></div>
+    <div class="card" style="margin:0"><h3>🔑 Password</h3><p>Change via "Forgot your password?" flow.</p></div>
+  </div>
+</section>
+
+<!-- ============== SLIDE: DELETE ACCOUNT ============== -->
+<section class="slide" data-slide="30">
+  <div class="module-tag">Module 2 · Delete Account</div>
+  <h2>How to Delete a TEMU Account</h2>
+  <div class="card tip">
+    <h3>📲 On the App</h3>
+    <p><b>You → Settings → Account security → Delete my TEMU account → Continue</b></p>
+  </div>
+  <div class="card tip">
+    <h3>💻 On the Website</h3>
+    <p><b>Profile → Account security → Delete my TEMU account</b></p>
+  </div>
+  <div class="card warn">
+    <h3>↩️ Want to Cancel the Deletion?</h3>
+    <p>After submitting the deletion request, the next time the customer logs in, they'll see a popup. Just click <b>"Cancel deletion request"</b> to undo.</p>
+  </div>
+  <div class="example-box">
+    <div class="lbl">💡 Discussion</div>
+    <div class="ex-text">If a customer deletes their account and then changes their mind, can they get it back? <b>Yes — by clicking "Cancel deletion request" on next login</b>.</div>
+  </div>
+</section>
+
+<!-- ============== SLIDE: ACCOUNT UNBINDING ============== -->
+<section class="slide" data-slide="31">
+  <div class="module-tag">Module 2 · Account Unbinding</div>
+  <h2>Unbinding Email / Phone / Third-Party</h2>
+  <div class="card ok">
+    <h3>Case A: Current UID (Tier2 can do directly)</h3>
+    <p><b>Step 1:</b> Ask customer which login method to remove (email, phone, or third-party).</p>
+    <p><b>Step 2:</b> Go to <b>Workbench → Profile → Account settings</b>. For email → click "Send unbinding link". For phone/third-party → click "Unbind" → "Send unbinding link".</p>
+    <p><b>Step 3:</b> Customer logs in and clicks the link → unbind complete.</p>
+    <p><b>Step 4:</b> If unbinding multiple → click "Unlink Multiple", select, confirm, send links.</p>
+  </div>
+  <div class="card warn">
+    <h3>Case B: Not Current UID (need verification)</h3>
+    <p><b>Step 1:</b> Confirm customer wants to unbind another account.</p>
+    <p><b>Step 2:</b> Click "Account settings" → "Verify".</p>
+    <p><b>Step 3:</b> Customer receives verification code (valid <b>48 hours</b>) → send it back.</p>
+    <p><b>Step 4:</b> Tier2 inputs code. <b>Must unbind within 5 minutes</b> — otherwise code expires and Tier2 must click "Verify" again.</p>
+  </div>
+</section>
+
+<!-- ============== SLIDE: ACCOUNT CANCELLATION 5 STATUSES ============== -->
+<section class="slide" data-slide="32">
+  <div class="module-tag">Module 2 · Account Cancellation</div>
+  <h2>5 Account Cancellation Statuses</h2>
+  <div class="table-wrap"><table>
+    <tr><th>#</th><th>Status</th><th>Tier2 Action</th></tr>
+    <tr><td><b>1</b></td><td>Successfully canceled (manual)</td><td>Done.</td></tr>
+    <tr><td><b>2</b></td><td>Successfully canceled (self-service)</td><td>Done.</td></tr>
+    <tr><td><b>3</b></td><td>Customer has NOT initiated cancellation</td><td>Guide customer to self-service: App / H5: You → Settings → Account security → Delete my Temu account. PC: user avatar → Account security → Delete my Temu account.</td></tr>
+    <tr><td><b>4</b></td><td>Customer has initiated (manual), pending</td><td>Tier-1 → escalate · Tier-2 → create Information Ticket</td></tr>
+    <tr><td><b>5</b></td><td>Customer has initiated (self-service)</td><td>Advise customer to wait.</td></tr>
+  </table></div>
+  <div class="tip-banner">⚠️ <b>Always remind customers:</b> Complete ongoing orders or after-sales requests <b>before</b> initiating cancellation.</div>
+</section>
+
+<!-- ============== SLIDE: FORGOT PASSWORD ============== -->
+<section class="slide" data-slide="33">
+  <div class="module-tag">Module 2 · Forgot Password</div>
+  <h2>Forgot Password — What to Do</h2>
+  <div class="card tip">
+    <h3>🔑 Customer Flow</h3>
+    <ol style="text-align:left;max-width:700px;margin:0 auto;padding-left:20px;line-height:1.7">
+      <li>Click <b>"Forgot your password?"</b></li>
+      <li>Enter the confirmation code sent to email → verify</li>
+      <li>Create a new password</li>
+    </ol>
+    <p style="margin-top:14px"><b>If email not received:</b></p>
+    <ul>
+      <li>Click <b>"Try another way to verify your identity"</b></li>
+      <li>Answer security questions</li>
+      <li>Or sign in with <b>Google, Facebook, or X</b> for verification</li>
+    </ul>
+    <p style="margin-top:10px;font-size:14px;color:var(--muted)">If these options aren't visible → update the TEMU app.</p>
+  </div>
+</section>
+
+<!-- ============== SLIDE: CANNOT FIND ORDER ============== -->
+<section class="slide" data-slide="34">
+  <div class="module-tag">Module 2 · Cannot Find Order</div>
+  <h2>"I Can't Find My Order!"</h2>
+  <p>Use this decision tree to help:</p>
+  <div class="table-wrap"><table>
+    <tr><th>Case</th><th>Tier2 Action</th></tr>
+    <tr><td><b>Case 1:</b> Customer can't provide PO</td><td>Search by <b>payment currency + amount + time</b>. If found under current UID → send link https://www.temu.com/support/c2/find-my-order-f-66.html. If NOT found under current UID → suggest switch accounts.</td></tr>
+    <tr><td><b>Case 2:</b> Customer provides PO</td><td>Send the find-my-order link. If customer agrees → close. If customer disagrees and uses official account → check if PO is under current UID. If yes → send script. If no → suggest switch accounts.</td></tr>
+    <tr><td><b>Visitor account</b></td><td>Suggest customer save the order — after it becomes official, they can inquire about order issues.</td></tr>
+  </table></div>
+  <div class="card warn">
+    <h3>⚠️ Cross-Account Rule</h3>
+    <p>For <b>Logistics & Promo</b> issues → still suggest switch accounts. For <b>After-sale</b> or <b>external complaint risk</b> → create Q&A ticket to transfer to TEMU inhouse.</p>
+  </div>
+</section>
+
+<!-- ============== SLIDE: UNAUTHORIZED ORDERS ============== -->
+<section class="slide" data-slide="35">
+  <div class="module-tag">Module 2 · Unauthorized Orders</div>
+  <h2>"Someone Logged Into My Account and Made Orders!"</h2>
+  <p><b>Step 1:</b> Create Information Ticket <b>【Account Related Ticket / Account Security Scenarios】</b> with problem type <b>"Orders not placed by myself"</b>. Fill all required fields.</p>
+  <p><b>Step 2:</b> Check Information Ticket result.</p>
+  <div class="table-wrap"><table>
+    <tr><th>Result</th><th>Tier2 Action</th></tr>
+    <tr><td><b>1. Valid account</b><br><span class="badge green">Secure</span></td><td>Inform customer per KB script. If customer wants to cancel order or has other requests → follow normal procedures. If customer disagrees → recheck (only once).</td></tr>
+    <tr><td><b>2. Stolen account</b></td><td>Help customer retrieve account. Guide to set up <b>2FA</b> (Two-Factor Authentication). If email/password changed → submit Information Ticket to unbind email, then guide customer to log in via "Trouble signing in" → "Answer security questions". If no "Answer security questions" tab → create Q&A ticket to inhouse.</td></tr>
+    <tr><td><b>3. Stolen + possible unauthorized order</b></td><td>Remark "PO-211-*******" → risk control confirmed stolen, PO will be refunded. Remark "cannot confirm" → treat as Stolen account (Situation 2). Remark "need secondary confirmation" → collect more info and recheck.</td></tr>
+  </table></div>
+</section>
+
+<!-- ============== SLIDE: NOTIFICATIONS ============== -->
+<section class="slide" data-slide="36">
+  <div class="module-tag">Module 2 · Notifications</div>
+  <h2>Email / Push / SMS Notifications</h2>
+  <div class="card ok">
+    <h3>🔕 How to Unsubscribe (Customer Self-Service)</h3>
+    <ol style="text-align:left;padding-left:20px;line-height:1.7">
+      <li>Log into TEMU app or Temu.com</li>
+      <li>Click user avatar → <b>Settings</b></li>
+      <li>Select <b>Notifications</b> → view settings for order updates, chat messages, promotions, recommendations</li>
+      <li>Click <b>Edit</b> to adjust email / push / SMS for each category</li>
+    </ol>
+  </div>
+  <div class="card tip">
+    <h3>🚫 How to BLOCK Notifications (Tier2 via Paoding)</h3>
+    <p>When the customer cannot do it themselves, Tier2 can block notifications via <b>Paoding</b> — choose the right path based on notification type (email, push, or SMS).</p>
+  </div>
+</section>
+
+<!-- ============== SLIDE: ACCOUNT SUMMARY ============== -->
+<section class="slide" data-slide="37">
+  <div class="module-tag">Module 2 · Summary</div>
+  <h2>Accounts Module — Key Takeaways</h2>
+  <div class="card ok">
+    <h3>✅ Remember</h3>
+    <ul>
+      <li><b>Guest account (19-digit):</b> no chat, must save order for after-sales</li>
+      <li><b>Registered (14 or 18-digit):</b> full features</li>
+      <li>6 ways to create account: Phone, Email, Google, Twitter, Facebook, Apple</li>
+      <li>Account unbinding has 2 paths: current UID (direct) vs not current UID (verify)</li>
+      <li>5 cancellation statuses → 5 different actions</li>
+      <li>Cross-account issue → use rejection script (security policy)</li>
+    </ul>
+  </div>
+  <div class="card warn">
+    <h3>⚠️ Security First</h3>
+    <p>For unauthorized orders, always create an <b>Account Security Scenarios</b> ticket and check the result before taking action. Encourage customers to enable <b>2FA</b>.</p>
+  </div>
+</section>
+
+<!-- ============== MODULE 3: LOCAL MERCHANT — COVER ============== -->
+<section class="slide" data-slide="38">
+  <div class="module-tag">Module 3 of 3</div>
+  <div class="emoji" style="font-size:70px">🏪</div>
+  <h1>Local Merchant Refund</h1>
+  <p>Updates to the Refund Workbench Page — for Domestic Local Merchant orders</p>
+  <p style="font-size:16px;color:var(--muted);margin-top:14px">Source: 22-slide Local merchant refund page training</p>
+</section>
+
+<!-- ============== SLIDE: BACKGROUND ============== -->
+<section class="slide" data-slide="39">
+  <div class="module-tag">Module 3 · Background</div>
+  <h2>Why This Update?</h2>
+  <div class="card warn">
+    <h3>⚠️ The Problem Before</h3>
+    <p>When Tier2 processed refunds for customers, <b>local merchants could not see the refund reasons</b>. They had no visibility into refunds approved on their behalf.</p>
+  </div>
+  <div class="card ok">
+    <h3>✅ The New Solution</h3>
+    <p>This new action gives merchants <b>visibility</b> — they can see refunds that <b>they themselves approved</b>.</p>
+  </div>
+  <div class="tip-banner">📍 Applies to: <b>Local merchant | Domestic</b> orders only</div>
+</section>
+
+<!-- ============== SLIDE: 3 REFUND OPTIONS ============== -->
+<section class="slide" data-slide="40">
+  <div class="module-tag">Module 3 · Refund Options</div>
+  <h2>3 Refund Options on the Workbench</h2>
+  <p>After Tier2 checks KB and Paoding and decides to process refund only, there are <b>3 different options</b> on the workbench.</p>
+  <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:14px;max-width:920px;margin:14px auto">
+    <div class="card" style="margin:0;text-align:center"><div class="big-num" style="font-size:50px">1</div><h3>Pop-out Reminder</h3><p style="font-size:14px">Local merchant refund page reminder appears.</p></div>
+    <div class="card" style="margin:0;text-align:center"><div class="big-num" style="font-size:50px">2</div><h3>Refund Page</h3><p style="font-size:14px">Choose refund reason carefully.</p></div>
+    <div class="card" style="margin:0;text-align:center"><div class="big-num" style="font-size:50px">3</div><h3>Supplementary Info</h3><p style="font-size:14px">Write description + upload pictures.</p></div>
+  </div>
+</section>
+
+<!-- ============== SLIDE: 7-STEP PROCESS ============== -->
+<section class="slide" data-slide="41">
+  <div class="module-tag">Module 3 · 7-Step Process</div>
+  <h2>The 7-Step Refund-Only Process</h2>
+  <div class="step-line"><div class="step-num">1</div><div class="step-txt">Pop-out reminder for local merchant refund page</div></div>
+  <div class="step-line"><div class="step-num">2</div><div class="step-txt">Refund page opens</div></div>
+  <div class="step-line"><div class="step-num">3</div><div class="step-txt">Read all related PO information ticket</div></div>
+  <div class="step-line"><div class="step-num">4</div><div class="step-txt">Choose reason for refund <span class="badge red">IMPORTANT</span></div></div>
+  <div class="step-line"><div class="step-num">5</div><div class="step-txt">Write supplementary info + upload pictures</div></div>
+  <div class="step-line"><div class="step-num">6</div><div class="step-txt">WB reminder appears</div></div>
+  <div class="step-line"><div class="step-num">7</div><div class="step-txt">Wait for inhouse to approve</div></div>
+</section>
+
+<!-- ============== SLIDE: REFUND REASONS ============== -->
+<section class="slide" data-slide="42">
+  <div class="module-tag">Module 3 · Refund Reasons</div>
+  <h2>Refund Reasons — Choose the Right One!</h2>
+  <div class="card warn">
+    <h3>⚠️ Why It Matters</h3>
+    <p>The refund reason you choose will be <b>sent back to merchants</b>. Choose the <b>correct one</b> to avoid merchant external risk.</p>
+  </div>
+  <div class="table-wrap"><table>
+    <tr><th>Scenario</th><th>Sample Refund Reasons</th></tr>
+    <tr><td><b>Delivery Failure</b></td><td>Package lost · Package returned to sender · Logistics tracking interrupted · Not delivered for a long time · Merchant agreed · Merchant not responded</td></tr>
+    <tr><td><b>Item Arrives Too Late</b></td><td>Logistics tracking interrupted (merchant agreed/not responded) · Late delivery (merchant agreed/not responded)</td></tr>
+    <tr><td><b>Quality / Missing / Damage</b></td><td>Refund for annotation · Auto refund (small amount rule) · Merchant not responded · Non-compliant product · Customer service promised · Item returned · Merchant agrees · Missing item · EC risk + good cx</td></tr>
+    <tr><td><b>Wrong Package</b></td><td>Wrong shipping label verified · Warehouse agrees · EC risk + good cx · Non-compliant product · Customer service promised · Warehouse not responded</td></tr>
+    <tr><td><b>DBNR</b></td><td>Merchant agreed · Customer provides valid proof · Merchant provides invalid proof · Merchant not responded · Good cx</td></tr>
+    <tr><td><b>Return & Refund</b></td><td>No return label in time · Invalid return label · Lack of return label · Refused (overweight/oversized) · Merchant confirms refund · Liability acknowledgment · Returned package exceeded time · Inspection not done · Refund for returned item exceeded statutory time</td></tr>
+  </table></div>
+</section>
+
+<!-- ============== SLIDE: SUPPLEMENTARY INFO RULES ============== -->
+<section class="slide" data-slide="43">
+  <div class="module-tag">Module 3 · Supplementary Info</div>
+  <h2>5 Rules for Writing Supplementary Info</h2>
+  <div class="card warn">
+    <h3>🚫 DO NOT</h3>
+    <ol style="text-align:left;padding-left:20px;line-height:1.8">
+      <li>Mention user level, risk control results, ERB amount, or other after-sales behavior info</li>
+      <li>Upload images with sensitive user info (living environment, face/tattoos, ID documents)</li>
+      <li>Mention specific KB section and links</li>
+      <li>Upload screenshots of the TEMU system</li>
+      <li>Upload screenshots of Q&A / VM wk confirmation solution</li>
+    </ol>
+  </div>
+  <div class="card warn">
+    <h3>⚠️ Why It Matters</h3>
+    <p>Tier2's refund action generates an <b>approval link</b>. If the info is wrong, agents will be <b>rejected</b>.</p>
+  </div>
+</section>
+
+<!-- ============== SLIDE: EXAMPLES GOOD/BAD ============== -->
+<section class="slide" data-slide="44">
+  <div class="module-tag">Module 3 · Examples</div>
+  <h2>Examples: Wrong vs Right</h2>
+  <div class="do-dont">
+    <div class="dont">
+      <h4>❌ Wrong Example 1</h4>
+      <p><b>Cx issue:</b> Quality issue<br><b>Solution:</b> Cx is C2, not enough ERB, I follow the 4.7 KB rule to support 30% refund only</p>
+      <p style="margin-top:8px;font-size:12px;color:#991B1B">Mentions user level (C2), ERB, KB rule → forbidden</p>
+    </div>
+    <div class="do">
+      <h4>✅ Right Example 1</h4>
+      <p><b>Cx issue:</b> Quality problem<br><b>Solution:</b> 30% refund only</p>
+      <p style="margin-top:8px;font-size:12px;color:#166534">Only facts — no internal info</p>
+    </div>
+    <div class="dont">
+      <h4>❌ Wrong Example 2</h4>
+      <p><b>Cx issue:</b> Package lost<br><b>Solution:</b> I ask internal team, they told me could support cx fully refund</p>
+      <p style="margin-top:8px;font-size:12px;color:#991B1B">Mentions internal team</p>
+    </div>
+    <div class="do">
+      <h4>✅ Right Example 2</h4>
+      <p><b>Cx issue:</b> Missing item<br><b>Solution:</b> Full refund</p>
+      <p style="margin-top:8px;font-size:12px;color:#166534">Just the fact</p>
+    </div>
+  </div>
+  <div class="tip-banner">💡 <b>Rule:</b> No screenshots. Copy and paste the images instead.</div>
+</section>
+
+<!-- ============== SLIDE: SUMMARY ============== -->
+<section class="slide" data-slide="45">
+  <div class="module-tag">Module 3 · Summary</div>
+  <h2>Local Merchant Refund — Summary</h2>
+  <div class="card ok">
+    <h3>✅ Two Key Scenarios</h3>
+    <p><b>1. Refund permission from merchant (in info ticket):</b> Use it to justify the refund action.</p>
+    <p><b>2. Refund permission from Temu's decision:</b> Choose the <b>"no information"</b> option.</p>
+  </div>
+  <div class="card tip">
+    <h3>🎯 Why This Update Exists</h3>
+    <p>Give merchants a chance to know that some refund decisions were <b>agreed by themselves</b>, not by TEMU or Tier2 agents. This avoids further argument. At the same time, merchants are <b>external</b> — they should <b>not</b> see TEMU CSR internal information.</p>
+  </div>
+  <div class="card warn">
+    <h3>📍 When Does This Apply?</h3>
+    <p>Only when the order is <b>Local merchant | Domestic</b>.</p>
+  </div>
+</section>
+
+<!-- ============== QUIZ COVER ============== -->
+<section class="slide" data-slide="46">
+  <div class="emoji" style="font-size:80px">🎯</div>
+  <div class="module-tag">Practice Quiz</div>
+  <h1>Time to Test Your Knowledge!</h1>
+  <p>15 questions · Covering all 3 modules</p>
+  <p style="margin-top:14px;font-size:16px;color:var(--muted)">Pick the best answer. You'll get instant feedback and explanations.</p>
+  <div class="tip-banner" style="margin-top:20px">💡 Tip: If you're not sure, go back and review the slides. Use ← → keys to navigate.</div>
+</section>
+
+</div>
+
+<div class="nav">
+  <button id="prevBtn">← Previous</button>
+  <span class="counter" id="counter">1 / 46</span>
+  <button id="nextBtn">Next →</button>
+</div>
+
+<script>
+// === SLIDE NAVIGATION ===
+let current = 0;
+const counter = document.getElementById('counter');
+const prevBtn = document.getElementById('prevBtn');
+const nextBtn = document.getElementById('nextBtn');
+const progress = document.getElementById('progress');
+
+function getAllSlides(){ return document.querySelectorAll('.slide'); }
+
+function showSlide(i){
+  const slides = getAllSlides();
+  const total = slides.length;
+  slides.forEach(s => s.classList.remove('active'));
+  if(slides[i]) slides[i].classList.add('active');
+  counter.textContent = (i+1) + ' / ' + total;
+  prevBtn.disabled = (i === 0);
+  nextBtn.disabled = (i === total - 1);
+  progress.style.width = ((i+1)/total*100) + '%';
+  // Scroll the slide itself to top (each slide is its own scroll container)
+  if(slides[i]){
+    slides[i].scrollTop = 0;
+  }
+  window.scrollTo(0,0);
+}
+prevBtn.addEventListener('click', () => { if(current>0){current--; showSlide(current);} });
+nextBtn.addEventListener('click', () => {
+  const totalNow = getAllSlides().length;
+  if(current<totalNow-1){current++; showSlide(current);} 
+});
+document.addEventListener('keydown', (e) => {
+  const totalNow = getAllSlides().length;
+  if(e.key === 'ArrowRight' || e.key === ' '){ if(current<totalNow-1){current++; showSlide(current);} e.preventDefault(); }
+  if(e.key === 'ArrowLeft'){ if(current>0){current--; showSlide(current);} e.preventDefault(); }
+});
+
+// Touch swipe support for mobile (only when not scrolling vertically inside a slide)
+let touchStartX = 0, touchStartY = 0, touchStartTime = 0;
+document.addEventListener('touchstart', (e) => {
+  touchStartX = e.changedTouches[0].screenX;
+  touchStartY = e.changedTouches[0].screenY;
+  touchStartTime = Date.now();
+}, {passive:true});
+document.addEventListener('touchend', (e) => {
+  const dx = e.changedTouches[0].screenX - touchStartX;
+  const dy = e.changedTouches[0].screenY - touchStartY;
+  const dt = Date.now() - touchStartTime;
+  // Only treat as swipe if horizontal movement > vertical and within reasonable time
+  if(dt > 500) return;
+  if(Math.abs(dx) < 60) return;
+  if(Math.abs(dx) < Math.abs(dy)) return;  // it's a vertical scroll, ignore
+  const totalNow = getAllSlides().length;
+  if(dx < 0 && current < totalNow - 1){
+    current++; showSlide(current);
+  } else if(dx > 0 && current > 0){
+    current--; showSlide(current);
+  }
+}, {passive:true});
+
+// === QUIZ DATA ===
+const QUIZ = [
+  {
+    q: "A customer's coupon shows the status 'Repeal'. What does it mean?",
+    options: ["The coupon is valid and ready to use", "The coupon has already been used on an order", "The coupon is expired", "The coupon was refunded as credit"],
+    answer: 2,
+    explain: "'Repeal' means the coupon is expired. 'To be used' = valid, 'Used' = already applied. If you see a 'Reissue Coupon' tab, click it to reissue — works for any customer."
+  },
+  {
+    q: "What is the maximum discount Tier2 can issue when manually giving a coupon?",
+    options: ["10% off, capped at $10", "20% off, capped at $20", "30% off, capped at $30", "50% off, capped at $50"],
+    answer: 1,
+    explain: "Tier2 can issue 20% off, capped at $20 — both manually and via Paoding. Customers can also get coupons by joining events or making purchases."
+  },
+  {
+    q: "A customer wants to convert a coupon into credit. What is true?",
+    options: ["Coupon stays valid for 30 more days", "Coupon can be reissued after conversion", "Coupon expires immediately after becoming credit", "Only Tier1 can do this"],
+    answer: 2,
+    explain: "Once a coupon becomes credit, it expires immediately. This can only be done via Paoding, by either Tier1 or Tier2. Path: Coupon related → Use coupon → 'Order placed but no coupon used' OR 'Ordered with coupon, better ones available'."
+  },
+  {
+    q: "A customer cannot checkout because of a minimum order amount restriction. What can Tier2 do?",
+    options: ["Refund the customer immediately", "Add the customer to the 'whitelist of weak interception' if the tab is visible", "Tell the customer to use a different account", "Create a Risk Control ticket"],
+    answer: 1,
+    explain: "If the 'Add to whitelist of weak interception' tab is visible, Tier2 can click it. If removed successfully → inform the customer. If failed → inform the customer using the script."
+  },
+  {
+    q: "A payment fails because of 'frequency limit'. Which situation is this?",
+    options: ["Situation 1: Temu Risk Control", "Situation 2: Card / Order Related", "Situation 3: Bank Risk Control", "Situation 4: Chargeback Related"],
+    answer: 0,
+    explain: "Frequency limit (user/card triggered multiple payment error limits) falls under Situation 1: Temu Risk Control. Check for an ongoing Information Ticket first. If none, create 【Risk Control Related Ticket — Appeal for Payment Failure】."
+  },
+  {
+    q: "What does AVS stand for and what info is required?",
+    options: ["Account Verification System — UID + email + phone", "Address Verification System — Name, Billing address, ZIP code", "Anti-Virus System — card number + expiry", "Authorized Vendor System — merchant ID + order ID"],
+    answer: 1,
+    explain: "AVS = Address Verification System. Customer must submit Name, Billing address, ZIP code (plus phone, city, state for full verification). AVS success → can order. AVS failure → cannot order."
+  },
+  {
+    q: "A customer says 'I was charged twice'. What is Step 1?",
+    options: ["Refund one of the charges immediately", "Tell the customer it's a system glitch", "Check Payment Record first and find the PO", "Create an Information Ticket right away"],
+    answer: 2,
+    explain: "Step 1: Check Payment Record first, find the PO. Step 2: Check Order Transaction Record. Step 3: Check whether actually charged twice. Step 4: If not — check other POs with same amount, also check one-click pay. Step 5: If cannot identify, create Information Ticket 【Payment related ticket — Abnormal Charge】."
+  },
+  {
+    q: "When creating an Information Ticket for unauthorized charges, what is a common mistake Tier2 makes?",
+    options: ["Attaching too many screenshots", "Providing a vague transaction time like 'Jan 14' instead of 'Jan 14, 9:56:00 AM'", "Including the customer's username", "Mentioning the payment channel"],
+    answer: 1,
+    explain: "Common mistakes: not filling required blanks, no transaction screenshot, screenshot can't prove it's from TEMU, vague transaction time, creating ticket without proof. Always use exact time like 'Jan 14, 9:56:00 AM'."
+  },
+  {
+    q: "What is the difference between a Guest account and a Registered account?",
+    options: ["Guest has 14 digits, Registered has 19 digits", "Guest has 19 digits and order > $30, Registered has 14 or 18 digits", "Guest can use chat, Registered cannot", "Both have the same features"],
+    answer: 1,
+    explain: "Guest account: 19-digit, order > $30, CANNOT access online chat with customer service. Registered (official) account: 14 or 18-digit, has full features. Guest orders must be saved to an official account for after-sales."
+  },
+  {
+    q: "Which of these is NOT one of the 6 ways to create a TEMU account?",
+    options: ["Phone", "Email", "Instagram", "Apple"],
+    answer: 2,
+    explain: "The 6 ways are: Phone, Email, Google, Twitter/X, Facebook, Apple. Instagram is not supported. Email does NOT require a verification code (unlike phone). Email login needs a password; phone login does not."
+  },
+  {
+    q: "When unbinding for 'not the current UID', how long is the verification code valid, and how long does Tier2 have to unbind?",
+    options: ["48 hours valid; 5 minutes to unbind after inputting", "5 minutes valid; 48 hours to unbind", "24 hours valid; 10 minutes to unbind", "1 hour valid; 1 hour to unbind"],
+    answer: 0,
+    explain: "Verification code is valid for 48 hours. After Tier2 inputs the code, they must unbind within 5 minutes — otherwise the code expires and Tier2 must click 'Verify' again for a fresh code."
+  },
+  {
+    q: "Which cancellation status requires Tier-2 to create an Information Ticket?",
+    options: ["Successfully canceled (manual)", "Successfully canceled (self-service)", "Customer has initiated (manual), pending", "Customer has not initiated cancellation"],
+    answer: 2,
+    explain: "Status 4 — 'Customer has initiated cancellation (manual), pending' — Tier-1 escalates, Tier-2 creates an Information Ticket. Status 3 (not initiated) → guide to self-service. Status 5 (self-service initiated) → advise customer to wait."
+  },
+  {
+    q: "When a customer reports unauthorized orders, what is the FIRST thing Tier2 should do?",
+    options: ["Refund all orders immediately", "Tell the customer to delete their account", "Create an Information Ticket 【Account Related Ticket / Account Security Scenarios】 with problem type 'Orders not placed by myself'", "Suggest the customer contacts the bank"],
+    answer: 2,
+    explain: "Step 1: Create Information Ticket 【Account Related Ticket / Account Security Scenarios】, problem type 'Orders not placed by myself', fill all required blanks. Step 2: Check ticket result (Valid account / Stolen account / Stolen + unauthorized order) and act accordingly."
+  },
+  {
+    q: "What is the new feature on the Local Merchant Refund Workbench?",
+    options: ["Auto-refund all customers", "Merchants can now see refund reasons and refunds they approved", "Tier2 no longer needs to choose a refund reason", "Refunds are processed instantly without approval"],
+    answer: 1,
+    explain: "Before: merchants couldn't see refund reasons. Now: merchants have visibility into refunds they approved. The chosen refund reason is sent back to merchants, so choose correctly to avoid merchant external risk."
+  },
+  {
+    q: "Which is a CORRECT example of supplementary information for a Local Merchant refund?",
+    options: ["'Cx is C2, not enough ERB, I follow the 4.7 KB rule to support 30% refund only'", "'I ask internal team, they told me could support cx fully refund'", "'Cx issue: missing item. Solution: full refund'", "'Per KB section 5.2, customer gets 50% refund'"],
+    answer: 2,
+    explain: "Only facts, no internal info. Don't mention: user level, ERB amount, risk control results, KB sections/links, internal team. Don't upload screenshots of TEMU system or Q&A confirmations. Copy and paste images, don't screenshot. Wrong info → approval rejected."
+  }
+];
+
+// === QUIZ RENDERING ===
+let quizIdx = 0;
+let quizScore = 0;
+let quizAnswered = [];
+
+function renderQuizIfOnQuiz(){
+  // If we're past the last static slide (slide 46 = index 45), show the quiz
+  if(current < 45) return;
+  // Quiz starts at slide 47 (after quiz cover)
+}
+
+// We'll inject quiz slides dynamically after the quiz cover (slide 46, index 45)
+const deck = document.getElementById('deck');
+
+// Build a quiz container that replaces content when needed
+function buildQuizSlide(idx){
+  const q = QUIZ[idx];
+  const slide = document.createElement('section');
+  slide.className = 'slide';
+  slide.dataset.slide = 'quiz-' + idx;
+  slide.innerHTML = `
+    <div class="module-tag">Quiz Question ${idx+1} of ${QUIZ.length}</div>
+    <div class="quiz-question">${q.q}</div>
+    <div class="quiz-options" id="qopts-${idx}">
+      ${q.options.map((opt, i) => `
+        <div class="quiz-option" data-idx="${i}" onclick="answerQuiz(${idx}, ${i})">
+          <div class="opt-letter">${String.fromCharCode(65+i)}</div>
+          <div>${opt}</div>
+        </div>
+      `).join('')}
+    </div>
+    <div class="quiz-feedback" id="qfb-${idx}"></div>
+    <button class="quiz-next-btn" id="qnxt-${idx}" onclick="nextQuiz()">${idx === QUIZ.length-1 ? 'See Results 🎉' : 'Next Question →'}</button>
+  `;
+  return slide;
+}
+
+function buildResultSlide(){
+  const slide = document.createElement('section');
+  slide.className = 'slide';
+  slide.dataset.slide = 'quiz-result';
+  slide.innerHTML = `
+    <div class="emoji" style="font-size:80px">🏆</div>
+    <div class="module-tag">Quiz Complete</div>
+    <h1>Your Score</h1>
+    <div class="score-display" id="scoreDisplay">0 / 15</div>
+    <p class="score-msg" id="scoreMsg">Calculating...</p>
+    <div style="margin-top:24px;display:flex;gap:10px;justify-content:center;flex-wrap:wrap">
+      <button class="quiz-next-btn show" style="background:var(--primary)" onclick="restartQuiz()">🔄 Retake Quiz</button>
+      <button class="quiz-next-btn show" style="background:var(--secondary)" onclick="goToSlide(0)">🏠 Back to Start</button>
+    </div>
+  `;
+  return slide;
+}
+
+// Append quiz slides to deck
+QUIZ.forEach((_, i) => deck.appendChild(buildQuizSlide(i)));
+deck.appendChild(buildResultSlide());
+
+// Update total
+const allSlides = document.querySelectorAll('.slide');
+
+function answerQuiz(idx, choice){
+  if(quizAnswered[idx] !== undefined) return;
+  quizAnswered[idx] = choice;
+  const q = QUIZ[idx];
+  const opts = document.querySelectorAll('#qopts-' + idx + ' .quiz-option');
+  opts.forEach(o => o.classList.add('disabled'));
+  opts[choice].classList.add(choice === q.answer ? 'correct' : 'wrong');
+  if(choice !== q.answer){
+    opts[q.answer].classList.add('correct');
+  } else {
+    quizScore++;
+  }
+  const fb = document.getElementById('qfb-' + idx);
+  fb.className = 'quiz-feedback show ' + (choice === q.answer ? 'correct' : 'wrong');
+  fb.innerHTML = (choice === q.answer ? '✅ Correct! ' : '❌ Not quite. ') + q.explain;
+  document.getElementById('qnxt-' + idx).classList.add('show');
+}
+
+function nextQuiz(){
+  if(quizIdx < QUIZ.length - 1){
+    quizIdx++;
+    current = 45 + quizIdx + 1; // quiz cover is index 45, first question is 46
+    showSlide(current);
+  } else {
+    // Show results
+    current = allSlides.length - 1;
+    showSlide(current);
+    document.getElementById('scoreDisplay').textContent = quizScore + ' / ' + QUIZ.length;
+    const pct = quizScore / QUIZ.length * 100;
+    let msg;
+    if(pct === 100) msg = '🎉 Perfect score! You are a Tier2 pro!';
+    else if(pct >= 80) msg = '👍 Great job! You know your stuff.';
+    else if(pct >= 60) msg = '🙂 Not bad — review the slides and try again.';
+    else msg = '📚 Keep learning — re-read the slides and retake the quiz.';
+    document.getElementById('scoreMsg').textContent = msg;
+  }
+}
+
+function restartQuiz(){
+  quizIdx = 0;
+  quizScore = 0;
+  quizAnswered = [];
+  // Reset all quiz UI
+  QUIZ.forEach((_, i) => {
+    const opts = document.querySelectorAll('#qopts-' + i + ' .quiz-option');
+    opts.forEach(o => { o.classList.remove('disabled','correct','wrong'); });
+    const fb = document.getElementById('qfb-' + i);
+    if(fb){ fb.className = 'quiz-feedback'; fb.innerHTML = ''; }
+    const btn = document.getElementById('qnxt-' + i);
+    if(btn){ btn.classList.remove('show'); }
+  });
+  current = 46;
+  showSlide(current);
+}
+
+function goToSlide(i){
+  current = i;
+  showSlide(current);
+}
+
+// Initialize
+showSlide(0);
+</script>
+</body>
+</html>
